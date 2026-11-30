@@ -1,29 +1,39 @@
-<h1 align="center">「페일스톱 · 모의 거래소 운영 인프라」</h1>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/AWS-232F3E?logo=amazonwebservices&logoColor=white" alt="AWS">
-  <img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black" alt="Linux">
-  <img src="https://img.shields.io/badge/PostgreSQL_17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 17">
-  <img src="https://img.shields.io/badge/Patroni-315A75" alt="Patroni">
-  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
-</p>
-
+<h1 align="center">페일스톱</h1>
+<p align="center"><strong>직접 만든 모의 거래소를 AWS에서 운영하다</strong></p>
 <p align="center">이상혁 · 개인 프로젝트 · 2026.07–2026.10</p>
 
-> 제가 개발한 모의 거래소를 AWS에 올리고 두 가지 상황을 시험했습니다. 시세 조회가 몰렸을 때는 조회 서버를 추가했고, 주 DB의 전원을 끈 뒤에는 이미 접수한 주문이 새 주 DB에 남았는지 확인했습니다.
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=NkxwUpjnh6Q"><strong>▶ 프로젝트 영상 보기</strong></a>
+  &nbsp;·&nbsp; <a href="docs/portfolio/failstop-presentation.pdf">발표 자료 PDF</a>
+</p>
+
+제가 만든 모의 거래소를 AWS에 배포하고 두 가지 상황을 시험했습니다. 시세 조회가 몰릴 때는 조회 전용 서버를 추가했고, 주 DB의 전원을 끈 뒤에는 이미 접수한 주문이 새 주 DB에 남았는지 대조했습니다.
 
 | 개인 AWS 시험 | 결과 |
 | :--- | :--- |
 | 조회 부하 | 관리 콘솔에서 증설을 승인한 뒤 [**67초**](증거본/2026-10-10_AWS_시연촬영/README.md) 만에 조회 서버가 로드밸런서에 합류 |
 | 주 DB 전원 차단 | [**23.0초**](증거본/2026-10-10_개인AWS_DB장애시험/README.md) 뒤 예비 DB 승격. 장애 전 [**주문 196건 · 체결 129건**](증거본/2026-10-10_개인AWS_DB장애시험/raw2/new_primary_verify.txt) 전부 대조 일치 |
 
-[![AWS 요청 경로. 로드밸런서 뒤 거래 서버 두 대와 조회 전용 서버, 엄격 동기 복제로 연결한 주 DB와 예비 DB](docs/portfolio/aws-overview.jpg)](docs/portfolio/aws.jpg)
+<table width="100%">
+  <tr>
+    <td width="50%" align="center">
+      <a href="#인프라-운영"><img src="docs/portfolio/aws-overview.jpg" width="420" alt="거래 서버와 조회 전용 서버, 주 DB와 예비 DB를 연결한 AWS 구성도"></a>
+    </td>
+    <td width="50%" align="center">
+      <a href="#거래소-개발"><img src="docs/portfolio/site-exchange.jpg" width="420" alt="페일스톱 모의 거래소의 시세와 주문 화면"></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><a href="#인프라-운영"><strong>인프라 운영</strong></a><br>Linux · AWS · 조회 증설과 DB 복구</td>
+    <td align="center"><a href="#거래소-개발"><strong>거래소 개발</strong></a><br>Java · Spring Boot · 주문 접수와 체결</td>
+  </tr>
+</table>
 
-<p align="center"><a href="docs/portfolio/aws.jpg">전체 구성도</a>　·　<a href="발표덱/assets/video/failstop-aws-demo-v9.mp4">7분 시연 영상</a>　·　<a href="docs/portfolio/failstop-presentation.pdf">발표 자료 PDF</a></p>
+## 인프라 운영
 
----
+[전체 AWS 구성도](docs/portfolio/aws.jpg) · [개인 AWS 시험 영상 원본](발표덱/assets/video/failstop-aws-demo-v9.mp4)
 
-## 1. 조회 요청이 몰릴 때 어느 서버를 늘릴까?
+### 조회 요청이 몰릴 때 어느 서버를 늘릴까?
 
 거래 서버 두 대는 주문을 체결하면서 시세 조회에도 응답합니다. 시세를 보러 온 사람이 늘었다고 주문을 처리하는 노드까지 늘릴 필요는 없었습니다. 평소에는 거래 서버 두 대를 운영하고, 부하가 몰릴 때 조회 전용 서버 한 대를 켜도록 구성했습니다.
 
@@ -49,7 +59,7 @@
 
 ---
 
-## 2. DB가 승격된 뒤에도 왜 주문을 기다렸을까?
+### DB가 승격된 뒤에도 왜 주문을 기다렸을까?
 
 접수가 끝난 주문을 지키려고 PostgreSQL에 엄격 동기 복제를 적용했습니다. 주 DB가 멈추면 Patroni가 예비 DB를 승격합니다. 새 주 DB는 쓰기 내용을 함께 기록할 동기 예비가 붙을 때까지 주문 쓰기를 기다립니다.
 
@@ -62,6 +72,14 @@
 [전원 차단 시험 시각표](증거본/2026-10-10_개인AWS_DB장애시험/README.md) · [엄격 동기 복제를 선택한 이유](docs/reference/adr/0036-patroni-strict-sync-db-failover.md)
 
 복구 후에는 장애 전에 기록해 둔 주문과 체결을 새 주 DB에서 다시 찾았습니다. [주문 196건과 체결 129건](증거본/2026-10-10_개인AWS_DB장애시험/raw2/new_primary_verify.txt)이 모두 남아 있었습니다. 이 수치는 시연 촬영과 별도로 진행한 전원 차단 시험에서 측정했습니다.
+
+---
+
+## 거래소 개발
+
+가격과 수량을 입력하는 주문 화면, 주문을 받는 API, 조건이 맞는 주문을 체결하는 엔진을 만들었습니다. 시스템을 운영할 때는 시세를 읽는 요청과 거래 기록을 바꾸는 요청이 서로 다른 경로를 쓴다는 점이 중요했습니다. 조회 부하 시험에서는 전자만 별도 서버로 분산했습니다.
+
+[거래소 화면 크게 보기](docs/portfolio/site-exchange.jpg) · [주문 API 코드](server/app/src/main/java/kr/exchange/api/order/OrderController.java) · [매칭 엔진 코드](server/engine/src/main/java/kr/exchange/engine/core/MatchingEngineImpl.java)
 
 ---
 
