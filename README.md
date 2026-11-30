@@ -3,6 +3,7 @@
 <h3 align="center">고가용성 인프라 구축 및 AI 관제 시스템</h3>
 <p align="center">Linux·AWS 기반 모의 거래소 인프라 설계 및 운영</p>
 <p align="center">이상혁 · 개인 프로젝트 · 2026.07 – 2026.10</p>
+<p align="center"><strong>교내 프로젝트작품 경진대회 은상</strong></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Rocky_Linux_10-10B981?logo=rockylinux&logoColor=white" alt="Rocky Linux">
