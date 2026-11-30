@@ -1,32 +1,68 @@
-# 페일스톱 · 모의 거래소 운영 인프라
+<h1 align="center">「페일스톱 · 모의 거래소 운영 인프라」</h1>
 
-**이상혁** · 개인 프로젝트 · 2026.07–2026.10
+<p align="center">
+  <img src="https://img.shields.io/badge/AWS-232F3E?logo=amazonwebservices&logoColor=white" alt="AWS">
+  <img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black" alt="Linux">
+  <img src="https://img.shields.io/badge/PostgreSQL_17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 17">
+  <img src="https://img.shields.io/badge/Patroni-315A75" alt="Patroni">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
+</p>
 
-제가 만든 모의 거래소를 AWS에 배포하고, 시세 조회가 한꺼번에 몰릴 때와 주문 접수 직후 DB가 멈출 때를 시험했습니다. 조회 부하는 별도 서버로 나눠 받고, 이미 접수한 주문은 주 DB를 잃어도 확인할 수 있게 구성했습니다.
+<p align="center">이상혁 · 개인 프로젝트 · 2026.07–2026.10</p>
 
-| 개인 AWS에서 한 시험 | 확인한 결과 |
-| --- | --- |
-| 시세 조회 부하 | 관리 콘솔에서 AI의 증설 제안을 승인한 시점부터 조회 서버가 로드밸런서에 합류하기까지 [**67초**](증거본/2026-10-10_AWS_시연촬영/README.md)가 걸렸습니다. |
-| 주 DB 전원 차단 | 전원 차단부터 예비 DB 승격까지 [**23.0초**](증거본/2026-10-10_개인AWS_DB장애시험/README.md)가 걸렸습니다. 새 주 DB에서 [**주문 196건과 체결 129건**](증거본/2026-10-10_개인AWS_DB장애시험/raw2/new_primary_verify.txt)을 모두 확인했습니다. |
+> 제가 개발한 모의 거래소를 AWS에 올리고 두 가지 상황을 시험했습니다. 시세 조회가 몰렸을 때는 조회 서버를 추가했고, 주 DB의 전원을 끈 뒤에는 이미 접수한 주문이 새 주 DB에 남았는지 확인했습니다.
 
-[![발표덱 AWS 구성도 중 요청 처리 경로. 로드밸런서 뒤 거래 서버 두 대와 필요할 때 추가하는 조회 서버, 엄격 동기 복제로 연결한 주 DB와 예비 DB](docs/portfolio/aws-overview.jpg)](docs/portfolio/aws.jpg)
+| 개인 AWS 시험 | 결과 |
+| :--- | :--- |
+| 조회 부하 | 관리 콘솔에서 증설을 승인한 뒤 [**67초**](증거본/2026-10-10_AWS_시연촬영/README.md) 만에 조회 서버가 로드밸런서에 합류 |
+| 주 DB 전원 차단 | [**23.0초**](증거본/2026-10-10_개인AWS_DB장애시험/README.md) 뒤 예비 DB 승격. 장애 전 [**주문 196건 · 체결 129건**](증거본/2026-10-10_개인AWS_DB장애시험/raw2/new_primary_verify.txt) 전부 대조 일치 |
 
-[7분 시연 영상](발표덱/assets/video/failstop-aws-demo-v9.mp4) · [전체 발표 자료](docs/portfolio/failstop-presentation.pdf) · [AWS 구성도 크게 보기](docs/portfolio/aws.jpg)
+[![AWS 요청 경로. 로드밸런서 뒤 거래 서버 두 대와 조회 전용 서버, 엄격 동기 복제로 연결한 주 DB와 예비 DB](docs/portfolio/aws-overview.jpg)](docs/portfolio/aws.jpg)
 
-## 시세 조회가 몰릴 때, 어느 서버를 늘릴까?
+<p align="center"><a href="docs/portfolio/aws.jpg">전체 구성도</a>　·　<a href="발표덱/assets/video/failstop-aws-demo-v9.mp4">7분 시연 영상</a>　·　<a href="docs/portfolio/failstop-presentation.pdf">발표 자료 PDF</a></p>
 
-거래 서버는 주문을 체결하면서 시세 조회에도 응답합니다. 조회가 몰릴 때마다 주문을 처리하는 노드까지 늘릴 필요는 없었습니다. 거래 서버 두 대는 그대로 두고, 시세를 읽는 요청을 나눠 받을 조회 전용 서버 한 대를 증설 대상으로 정했습니다.
+---
 
-개인 AWS에서 조회 부하를 걸자 앱 CPU 경보가 울렸습니다. 온프레미스 AI는 앱과 DB 지표, 가동 중인 서버 수, 최근 조치 기록을 모아 조회 서버를 켜자고 제안했습니다. 저는 관리 콘솔에서 근거를 확인하고 조회 서버 한 대를 추가하는 조치를 승인했습니다. Teams로는 경보와 장애 보고를 받았습니다.
+## 1. 조회 요청이 몰릴 때 어느 서버를 늘릴까?
 
-**경보가 다시 울린 때부터 서버 합류까지는 4분 44초**였습니다. 이 중 AI가 제안을 내기까지 1분 45초가 걸렸고, 첫 판단은 모델 출력 형식 오류로 실패했습니다. 제가 제안을 확인하고 승인하기까지 1분 52초, 승인 뒤 서버가 합류하기까지 67초가 걸렸습니다. [시험 시각표](증거본/2026-10-10_AWS_시연촬영/README.md) · [AI 조치 권한 설계](docs/reference/adr/0035-ai-operations-authority.md) · [조회 서버 조치 정책 코드](web/lib/admin/aiPolicy.ts)
+거래 서버 두 대는 주문을 체결하면서 시세 조회에도 응답합니다. 시세를 보러 온 사람이 늘었다고 주문을 처리하는 노드까지 늘릴 필요는 없었습니다. 평소에는 거래 서버 두 대를 운영하고, 부하가 몰릴 때 조회 전용 서버 한 대를 켜도록 구성했습니다.
 
-## DB가 승격된 뒤에도 주문을 기다린 이유
+관제 서버는 CPU 경보를 Teams로 보냅니다. 온프레미스 AI는 앱과 DB 지표, 현재 서버 수, 최근 조치 기록을 보고 증설을 제안합니다. 저는 관리 콘솔에서 그 근거를 확인하고 실행을 승인했습니다.
 
-이미 접수한 주문을 지키기 위해 PostgreSQL을 엄격 동기 복제로 구성했습니다. 주 DB가 멈추면 Patroni가 예비 DB를 승격합니다. 새 주 DB는 함께 기록할 동기 예비가 생길 때까지 쓰기를 기다립니다.
+| 시각 (KST) | 조회 부하 시험에서 일어난 일 |
+| :--- | :--- |
+| 03:02:12 | 앱 CPU 경보가 다시 울림 |
+| 03:03:57 | 첫 판단이 출력 형식 오류로 실패한 뒤, AI가 조회 서버 한 대 추가를 제안 |
+| 03:05:49 | 관리 콘솔에서 증설 승인 |
+| 03:06:56 | 조회 서버가 로드밸런서에 합류 |
 
-개인 AWS 전원 차단 시험 2회차에서 **승격은 23.0초, 첫 주문 커밋은 70.1초**였습니다. 두 값 모두 주 DB 전원을 끈 시점부터 쟀습니다. 시험 도구가 약 28초에 옛 주 DB를 다시 켰고, 이 노드가 동기 예비로 복귀한 뒤 주문이 기록됐습니다. 마지막에는 장애 전 60초 구간에서 따로 적어 둔 주문과 체결을 새 주 DB의 기록과 대조했습니다. [장애 시험 기록과 대조 결과](증거본/2026-10-10_개인AWS_DB장애시험/README.md) · [DB 전환 설계](docs/reference/adr/0036-patroni-strict-sync-db-failover.md)
+경보부터 합류까지 [**4분 44초**](증거본/2026-10-10_AWS_시연촬영/README.md)가 걸렸습니다. 이 중 승인 후 서버 기동과 로드밸런서 검사에 걸린 시간이 67초입니다.
 
-로컬 Docker에서는 장애 조건과 전환 절차를 먼저 시험했습니다. 위 두 결과는 개인 AWS에서 측정했고, DB 전원 차단 수치는 시연 영상과 별도로 진행한 회차의 값입니다.
+<details>
+<summary><b>관제 화면과 조치 권한 보기</b></summary>
 
-**수상** · 교내 전체 학과 대상 프로젝트작품 경진대회 은상
+![서버 상태와 AI 운영 모드를 확인하는 관제센터](docs/portfolio/site-control.jpg)
+
+[AI 조치 권한 설계](docs/reference/adr/0035-ai-operations-authority.md) · [조회 서버 조치 정책 코드](web/lib/admin/aiPolicy.ts)
+
+</details>
+
+---
+
+## 2. DB가 승격된 뒤에도 왜 주문을 기다렸을까?
+
+접수가 끝난 주문을 지키려고 PostgreSQL에 엄격 동기 복제를 적용했습니다. 주 DB가 멈추면 Patroni가 예비 DB를 승격합니다. 새 주 DB는 쓰기 내용을 함께 기록할 동기 예비가 붙을 때까지 주문 쓰기를 기다립니다.
+
+| 전원 차단 후 | 개인 AWS 전원 차단 시험 2회차 |
+| :--- | :--- |
+| **23.0초** | 예비 DB가 새 주 DB로 승격 |
+| 약 28초 | 시험 도구가 옛 주 DB의 전원을 다시 켬 |
+| **70.1초** | 옛 주 DB가 동기 예비로 복귀한 뒤 새 주 DB에서 첫 주문 커밋 |
+
+[전원 차단 시험 시각표](증거본/2026-10-10_개인AWS_DB장애시험/README.md) · [엄격 동기 복제를 선택한 이유](docs/reference/adr/0036-patroni-strict-sync-db-failover.md)
+
+복구 후에는 장애 전에 기록해 둔 주문과 체결을 새 주 DB에서 다시 찾았습니다. [주문 196건과 체결 129건](증거본/2026-10-10_개인AWS_DB장애시험/raw2/new_primary_verify.txt)이 모두 남아 있었습니다. 이 수치는 시연 촬영과 별도로 진행한 전원 차단 시험에서 측정했습니다.
+
+---
+
+**수상**　2026.10.14 · 교내 전체 학과 대상 프로젝트작품 경진대회 은상
