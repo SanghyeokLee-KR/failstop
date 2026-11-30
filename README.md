@@ -1,6 +1,13 @@
 <h1 align="center">페일스톱</h1>
-<p align="center"><strong>직접 만든 모의 거래소를 AWS에서 운영하다</strong></p>
-<p align="center">이상혁 · 개인 프로젝트 · 2026.07–2026.10</p>
+
+<h3 align="center">고가용성 인프라 구축 및 AI 관제 시스템</h3>
+<p align="center">Linux·AWS 기반 모의 거래소 인프라 설계 및 운영</p>
+<p align="center">이상혁 · 개인 프로젝트 · 2026.07 – 2026.10</p>
+
+<p align="center">
+  <code>Rocky Linux</code> <code>AWS</code> <code>Docker</code> <code>HAProxy</code>
+  <code>PostgreSQL</code> <code>Patroni</code> <code>Prometheus</code> <code>Grafana</code>
+</p>
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=NkxwUpjnh6Q"><strong>▶ 프로젝트 영상 보기</strong></a>
