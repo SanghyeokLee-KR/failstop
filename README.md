@@ -5,8 +5,26 @@
 <p align="center">이상혁 · 개인 프로젝트 · 2026.07 – 2026.10</p>
 
 <p align="center">
-  <code>Rocky Linux</code> <code>AWS</code> <code>Docker</code> <code>HAProxy</code>
-  <code>PostgreSQL</code> <code>Patroni</code> <code>Prometheus</code> <code>Grafana</code>
+  <img src="https://img.shields.io/badge/Rocky_Linux_10-10B981?logo=rockylinux&logoColor=white" alt="Rocky Linux">
+  <img src="https://img.shields.io/badge/Amazon_Linux_2023-232F3E?logo=linux&logoColor=white" alt="Amazon Linux 2023">
+  <img src="https://img.shields.io/badge/AWS-FF9900?logo=amazonwebservices&logoColor=white" alt="AWS">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/VirtualBox-183A61?logo=virtualbox&logoColor=white" alt="VirtualBox">
+  <img src="https://img.shields.io/badge/Packet_Tracer-1BA0D7?logo=cisco&logoColor=white" alt="Packet Tracer">
+  <img src="https://img.shields.io/badge/pfSense-212121?logo=pfsense&logoColor=white" alt="pfSense">
+  <img src="https://img.shields.io/badge/HAProxy-106DA9" alt="HAProxy">
+  <img src="https://img.shields.io/badge/Suricata-EF6B1E" alt="Suricata">
+  <br>
+  <img src="https://img.shields.io/badge/PostgreSQL_17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Patroni-2F6DB5" alt="Patroni">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" alt="Grafana">
+  <img src="https://img.shields.io/badge/k6-7D64FF?logo=k6&logoColor=white" alt="k6">
+  <img src="https://img.shields.io/badge/Java_21-007396?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white" alt="Next.js">
+  <img src="https://img.shields.io/badge/MS_Teams-5059C9?logo=microsoftteams&logoColor=white" alt="MS Teams">
+  <img src="https://img.shields.io/badge/DGX_Spark-76B900?logo=nvidia&logoColor=white" alt="DGX Spark">
 </p>
 
 <p align="center">
