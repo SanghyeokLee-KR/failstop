@@ -1,9 +1,19 @@
+<p align="center"><sub>INFRASTRUCTURE ENGINEERING PROJECT</sub></p>
+
 <h1 align="center">페일스톱</h1>
+<p align="center">FAILSTOP</p>
 
 <h3 align="center">고가용성 인프라 구축 및 AI 관제 시스템</h3>
 <p align="center">Linux·AWS 기반 모의 거래소 인프라 설계 및 운영</p>
-<p align="center">이상혁 · 개인 프로젝트 · 2026.07 – 2026.10</p>
-<p align="center"><strong>교내 프로젝트작품 경진대회 은상</strong></p>
+<p align="center"><strong>🏆 교내 프로젝트작품 경진대회 은상</strong></p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="230"><sub>HIGH AVAILABILITY</sub><br><strong>고가용성</strong></td>
+    <td align="center" width="230"><sub>DISASTER RECOVERY</sub><br><strong>장애 복구</strong></td>
+    <td align="center" width="230"><sub>AI MONITORING</sub><br><strong>AI 관제</strong></td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Rocky_Linux_10-10B981?logo=rockylinux&logoColor=white" alt="Rocky Linux">
@@ -27,6 +37,8 @@
   <img src="https://img.shields.io/badge/MS_Teams-5059C9?logo=microsoftteams&logoColor=white" alt="MS Teams">
   <img src="https://img.shields.io/badge/DGX_Spark-76B900?logo=nvidia&logoColor=white" alt="DGX Spark">
 </p>
+
+<p align="center">이상혁 · 개인 프로젝트 · 2026.07 – 2026.10<br>한국폴리텍대학 광명융합기술교육원</p>
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=NkxwUpjnh6Q"><strong>▶ 프로젝트 영상 보기</strong></a>
